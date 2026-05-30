@@ -1,0 +1,63 @@
+name: 'Pipery Google Play CD'
+description: 'CD pipeline for publishing Android APK/AAB artifacts to Google Play tracks'
+inputs:
+  project_path:
+    description: 'Path to the Android project.'
+    required: false
+    default: '.'
+  package_name:
+    description: 'Android application package name.'
+    required: true
+  artifact_path:
+    description: 'Path to an .aab or .apk. Auto-detects build outputs when empty.'
+    required: false
+    default: ''
+  track:
+    description: 'Google Play track: internal, alpha, beta, production, or custom.'
+    required: false
+    default: 'internal'
+  release_status:
+    description: 'Release status for fastlane supply.'
+    required: false
+    default: 'completed'
+  service_account_json:
+    description: 'Raw Google service account JSON.'
+    required: false
+    default: ''
+  service_account_json_b64:
+    description: 'Base64-encoded Google service account JSON.'
+    required: false
+    default: ''
+  gradle_publish_task:
+    description: 'Optional Gradle Play Publisher task to run instead of fastlane supply.'
+    required: false
+    default: ''
+  skip_upload:
+    description: 'Skip upload and only validate inputs.'
+    required: false
+    default: 'false'
+  log_file:
+    description: 'Path to the JSONL log file.'
+    required: false
+    default: 'pipery.jsonl'
+runs:
+  using: composite
+  steps:
+    - id: main
+      name: Publish to Google Play
+      shell: bash
+      run: ${{ github.action_path }}/src/main.sh
+      env:
+        INPUT_PROJECT_PATH: ${{ inputs.project_path }}
+        INPUT_PACKAGE_NAME: ${{ inputs.package_name }}
+        INPUT_ARTIFACT_PATH: ${{ inputs.artifact_path }}
+        INPUT_TRACK: ${{ inputs.track }}
+        INPUT_RELEASE_STATUS: ${{ inputs.release_status }}
+        INPUT_SERVICE_ACCOUNT_JSON: ${{ inputs.service_account_json }}
+        INPUT_SERVICE_ACCOUNT_JSON_B64: ${{ inputs.service_account_json_b64 }}
+        INPUT_GRADLE_PUBLISH_TASK: ${{ inputs.gradle_publish_task }}
+        INPUT_SKIP_UPLOAD: ${{ inputs.skip_upload }}
+        INPUT_LOG_FILE: ${{ inputs.log_file }}
+branding:
+  icon: upload-cloud
+  color: green
